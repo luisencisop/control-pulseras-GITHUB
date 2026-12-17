@@ -885,7 +885,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setDefault
 async function undoMovement(m){
  if(!m.id)return;
  try{
-  const res=await fetch("/api/movimientos/"+m.id,{method:"DELETE"});
+    const token=document.querySelector('meta[name="_csrf"]').content;
+  const header=document.querySelector('meta[name="_csrf_header"]').content;
+  const res=await fetch("/api/movimientos/"+m.id,{method:"DELETE",headers:{[header]:token}});
   if(!res.ok){const msg=await res.text();throw new Error(msg||("HTTP "+res.status));}
   const st=await res.json();
   aplicarEstadoBackend(st);
