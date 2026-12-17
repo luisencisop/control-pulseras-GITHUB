@@ -38,6 +38,12 @@ public class Movimiento {
 
     @Column(length = 255)
     private String observacion;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+
+    @Column(name = "responsable_nombre")
+    private String responsableNombre;
 
     public Movimiento() {
     }
@@ -56,4 +62,19 @@ public class Movimiento {
     public void setStaff(int staff) { this.staff = staff; }
     public String getObservacion() { return observacion; }
     public void setObservacion(String observacion) { this.observacion = observacion; }
+    public Usuario getUsuario() {
+    return usuario;
+}
+
+    public void setUsuario(Usuario usuario) {
+    this.usuario = usuario;
+}
+
+    public String getResponsableNombre() {
+    return responsableNombre;
+}
+
+    public void setResponsableNombre(String responsableNombre) {
+    this.responsableNombre = responsableNombre;
+}
 }

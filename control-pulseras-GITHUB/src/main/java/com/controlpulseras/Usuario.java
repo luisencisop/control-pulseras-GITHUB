@@ -32,6 +32,9 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private boolean activo = true;
 
+    @Column(name = "debe_cambiar_password", nullable = false)
+    private boolean debeCambiarPassword = false;
+    
     @Column(name = "creado_en", nullable = false)
     private LocalDateTime creadoEn;
 
@@ -90,6 +93,13 @@ public class Usuario implements UserDetails {
     public void setActivo(boolean activo) {
         this.activo = activo;
     }
+    public boolean isDebeCambiarPassword() {
+    return debeCambiarPassword;
+}
+
+public void setDebeCambiarPassword(boolean debeCambiarPassword) {
+    this.debeCambiarPassword = debeCambiarPassword;
+}
 
     public LocalDateTime getCreadoEn() {
         return creadoEn;
