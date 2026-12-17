@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /**
  * API que usa la página. Cada operación devuelve el estado completo actualizado,
@@ -39,18 +40,24 @@ public class PulserasController {
     }
 
     @PostMapping("/entregas")
-    public Dto.Estado entrega(@RequestBody Dto.EntregaReq req) {
-        synchronized (candado) {
-            return service.registrarEntrega(req);
-        }
+public Dto.Estado entrega(
+        @RequestBody Dto.EntregaReq req,
+        @AuthenticationPrincipal Usuario usuario) {
+
+    synchronized (candado) {
+        return service.registrarEntrega(req, usuario);
     }
+}
 
     @PostMapping("/recepciones")
-    public Dto.Estado recepcion(@RequestBody Dto.RecepcionReq req) {
-        synchronized (candado) {
-            return service.registrarRecepcion(req);
-        }
+public Dto.Estado recepcion(
+        @RequestBody Dto.RecepcionReq req,
+        @AuthenticationPrincipal Usuario usuario) {
+
+    synchronized (candado) {
+        return service.registrarRecepcion(req, usuario);
     }
+}
 
     @DeleteMapping("/movimientos/{id}")
     public Dto.Estado anular(@PathVariable("id") Long id) {

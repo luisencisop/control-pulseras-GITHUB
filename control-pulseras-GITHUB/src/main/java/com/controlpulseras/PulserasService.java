@@ -65,7 +65,7 @@ public class PulserasService {
     // Entrega: resta del inventario
     // ------------------------------------------------------------------
     @Transactional
-    public Dto.Estado registrarEntrega(Dto.EntregaReq req) {
+    public Dto.Estado registrarEntrega(Dto.EntregaReq req, Usuario usuario) {
         LocalDate fecha = parseFecha(req.date());
         int staff = cantidad(req.staff());
         int invitados = cantidad(req.invitados());
@@ -93,6 +93,8 @@ public class PulserasService {
         m.setStaff(staff);
         m.setInvitados(invitados);
         m.setObservacion(limpiar(req.observation()));
+        m.setUsuario(usuario);
+        m.setResponsableNombre(usuario.getNombre());
         movimientos.save(m);
         return estado();
     }
@@ -101,7 +103,7 @@ public class PulserasService {
     // Recepción: suma al inventario
     // ------------------------------------------------------------------
     @Transactional
-    public Dto.Estado registrarRecepcion(Dto.RecepcionReq req) {
+    public Dto.Estado registrarRecepcion(Dto.RecepcionReq req, Usuario usuario) {
         LocalDate fecha = parseFecha(req.date());
         int staff = cantidad(req.staff());
         int invitados = cantidad(req.invitados());
@@ -116,6 +118,8 @@ public class PulserasService {
         m.setStaff(staff);
         m.setInvitados(invitados);
         m.setObservacion(limpiar(req.observation()));
+        m.setUsuario(usuario);
+        m.setResponsableNombre(usuario.getNombre());
         movimientos.save(m);
         return estado();
     }
@@ -159,14 +163,15 @@ public class PulserasService {
         int signo = recepcion ? 1 : -1;
         Establecimiento e = m.getEstablecimiento();
         return new Dto.Mov(
-                m.getId(),
-                m.getFecha().toString(),
-                recepcion ? "Recepción" : "Entrega",
-                e != null ? e.getNombre() : "Inkateam",
-                e != null ? e.getCategoria() : "",
-                signo * m.getStaff(),
-                signo * m.getInvitados(),
-                m.getObservacion() == null ? "" : m.getObservacion());
+        m.getId(),
+        m.getFecha().toString(),
+        recepcion ? "Recepción" : "Entrega",
+        e != null ? e.getNombre() : "Inkateam",
+        e != null ? e.getCategoria() : "",
+        signo * m.getStaff(),
+        signo * m.getInvitados(),
+        m.getObservacion() == null ? "" : m.getObservacion(),
+        m.getResponsableNombre() == null ? "" : m.getResponsableNombre());
     }
 
     private LocalDate parseFecha(String texto) {

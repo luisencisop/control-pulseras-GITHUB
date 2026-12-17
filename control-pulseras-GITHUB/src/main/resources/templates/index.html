@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
 <title>Control de Pulseras</title>
 <style>
 :root{
@@ -25,6 +27,9 @@ button,input,textarea,select{font:inherit}
 .menu-label{font-size:10px;letter-spacing:1.5px;color:#aaa8d0;margin:25px 12px 10px;text-transform:uppercase}
 .nav a{display:flex;align-items:center;gap:13px;text-decoration:none;color:#f0efff;padding:14px 15px;border-radius:11px;margin:5px 0;font-weight:600;transition:.2s}
 .nav a:hover,.nav a.active{background:linear-gradient(110deg,#3169e8,#5144c9);box-shadow:0 7px 18px #10103d66}
+.nav a[hidden] {
+    display: none !important;
+}
 .nav-icon{font-size:20px;width:24px;text-align:center}
 .sidebar-bottom{margin-top:auto;text-align:center;padding:18px 4px 4px;color:#bdbadd;font-size:12px}
 .sidebar-bottom .sun{font-size:24px;color:var(--yellow);margin-bottom:5px}
@@ -240,6 +245,10 @@ tr:hover td{background:#fafbfe}
  .pagination button{min-height:42px}
  .history-note{font-size:12px;line-height:1.5}
 }
+#menuUsuarios[hidden],
+#usuarios[hidden] {
+    display: none !important;
+}
 </style>
 </head>
 <body>
@@ -255,6 +264,7 @@ tr:hover td{background:#fafbfe}
     <a href="#directorio"><span class="nav-icon">⌖</span>Establecimientos</a>
     <a href="#estadisticas"><span class="nav-icon">▥</span>Estadísticas</a>
     <a href="#historial"><span class="nav-icon">◷</span>Historial</a>
+    <a href="#usuarios" id="menuUsuarios" hidden><span class="nav-icon">👤</span>Administración de usuarios</a>
   </nav>
 </aside>
 
@@ -381,11 +391,117 @@ tr:hover td{background:#fafbfe}
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     </div>
     <div class="table-wrap">
-      <table class="stack-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Establecimiento / Origen</th><th>Invitados</th><th>Staff</th><th>Quedan (Inv. · Staff)</th><th>Observación</th><th></th></tr></thead><tbody id="historyBody"></tbody></table>
+      <table class="stack-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Establecimiento / Origen</th><th>Invitados</th><th>Staff</th><th>Quedan (Inv. · Staff)</th><th>Registró</th><th>Observación</th><th></th></tr></thead><tbody id="historyBody"></tbody></table>
     </div>
     <div class="history-note"><b>⬇ Recepción:</b> pulseras que recibimos (entran al inventario). &nbsp; <b>⬆ Entrega:</b> pulseras que entregamos a un establecimiento (salen del inventario).</div>
     <div class="pagination"><span id="pageInfo">Página 1</span><div><button id="previousPage" type="button">Anterior</button><span class="page-numbers" id="pageNumbers"></span><button id="nextPage" type="button">Siguiente</button></div></div>
   </section>
+  <!-- ADMINISTRACIÓN DE USUARIOS -->
+<section class="panel" id="usuarios" hidden>
+    <div class="panel-head">
+        <span class="ico">👤</span>
+        Administración de usuarios
+    </div>
+
+    <div style="padding:20px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <h3>Usuarios registrados</h3>
+
+            <button type="button" onclick="mostrarFormularioUsuario()"
+                style="background:#2466d8;color:white;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;">
+                + Nuevo usuario
+            </button>
+        </div>
+
+        <div id="formularioUsuario" hidden
+             style="margin:20px 0;padding:20px;border:1px solid #ddd;border-radius:10px;">
+
+            <h3>Registrar nuevo usuario</h3>
+
+            <form id="formNuevoUsuario">
+
+                <label>Nombre completo</label>
+                <input type="text" id="nuevoNombre" required maxlength="100"
+                       placeholder="Ej. Juan Pérez"
+                       style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+
+                <label>Nombre de usuario</label>
+                <input type="text" id="nuevoUsername" required maxlength="50"
+                       placeholder="Ej. juan"
+                       style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+
+                <label>Contraseña</label>
+                <input type="password" id="nuevaPassword" required
+                       placeholder="Escribe una contraseña"
+                       style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+
+                <label>Rol</label>
+                <select id="nuevoRol" required
+                        style="display:block;width:100%;padding:12px;margin:8px 0 20px;">
+                    <option value="OPERADOR">Operador</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+
+                <button type="submit"
+                        style="background:#198754;color:white;border:0;padding:11px 20px;border-radius:8px;cursor:pointer;">
+                    Guardar usuario
+                </button>
+
+                <button type="button" onclick="ocultarFormularioUsuario()"
+                        style="background:#777;color:white;border:0;padding:11px 20px;border-radius:8px;cursor:pointer;">
+                    Cancelar
+                </button>
+
+            </form>
+
+            <p id="mensajeUsuario" style="margin-top:12px;"></p>
+        </div>
+<div id="formularioEditarUsuario" hidden
+     style="margin:20px 0;padding:20px;border:1px solid #ddd;border-radius:10px;">
+
+    <h3>Editar usuario</h3>
+
+    <form id="formEditarUsuario">
+
+        <input type="hidden" id="editarId">
+
+        <label>Nombre completo</label>
+        <input type="text" id="editarNombre" required maxlength="100"
+               style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+
+        <label>Nombre de usuario</label>
+        <input type="text" id="editarUsername" required maxlength="50"
+               style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+
+        <label>Rol</label>
+        <select id="editarRol" required
+                style="display:block;width:100%;padding:12px;margin:8px 0 20px;">
+            <option value="OPERADOR">Operador</option>
+            <option value="ADMIN">Administrador</option>
+        </select>
+
+        <button type="submit"
+                style="background:#198754;color:white;border:0;padding:11px 20px;border-radius:8px;cursor:pointer;">
+            Guardar cambios
+        </button>
+
+        <button type="button"
+                onclick="document.getElementById('formularioEditarUsuario').hidden=true"
+                style="background:#777;color:white;border:0;padding:11px 20px;border-radius:8px;cursor:pointer;">
+            Cancelar
+        </button>
+
+    </form>
+
+    <p id="mensajeEditarUsuario"></p>
+</div>
+        <div id="listaUsuarios">
+            Cargando usuarios...
+        </div>
+
+    </div>
+</section>
 </main>
 </div>
 <nav class="bottomnav" aria-label="Navegación principal">
@@ -437,15 +553,29 @@ function flashRegistered(buttonId){
 }
 
 async function apiPost(url, payload){
- const res=await fetch(url,{
+
+ const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+ const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+ const headers = {
+  "Content-Type":"application/json"
+ };
+
+ if(csrfToken && csrfHeader){
+  headers[csrfHeader] = csrfToken;
+ }
+
+ const res = await fetch(url,{
   method:"POST",
-  headers:{"Content-Type":"application/json"},
+  headers:headers,
   body:JSON.stringify(payload)
  });
+
  if(!res.ok){
-  const msg=await res.text();
-  throw new Error(msg||("HTTP "+res.status));
+  const msg = await res.text();
+  throw new Error(msg || ("HTTP "+res.status));
  }
+
  return res.json();
 }
 
@@ -561,7 +691,7 @@ function renderHistory(){
  const size=Number($("pageSize").value),pages=Math.max(1,Math.ceil(list.length/size));
  currentPage=Math.min(currentPage,pages);
  const rows=list.slice((currentPage-1)*size,currentPage*size);
- if(!rows.length){const tr=document.createElement("tr"),td=cell(tr,data.movements.length?"No hay movimientos con ese filtro.":"Todavía no hay movimientos registrados.");td.colSpan=8;td.className="empty";body.appendChild(tr);}
+ if(!rows.length){const tr=document.createElement("tr"),td=cell(tr,data.movements.length?"No hay movimientos con ese filtro.":"Todavía no hay movimientos registrados.");td.colSpan=9;td.className="empty";body.appendChild(tr);}
  rows.forEach(({m,bal})=>{
   const tr=document.createElement("tr");cell(tr,m.date);
   const type=cell(tr,"");const badge=document.createElement("span");badge.className="pill "+(m.type==="Entrega"?"delivery":"receipt");badge.textContent=(m.type==="Entrega"?"⬆ ":"⬇ ")+m.type;type.appendChild(badge);
@@ -571,6 +701,7 @@ function renderHistory(){
   cell(tr,gq,gq?cls:"num-zero");
   cell(tr,sq,sq?cls:"num-zero");
   cell(tr,bal.g+" · "+bal.s,"balance");
+  cell(tr,m.responsibleName||"—");
   const obsCell=cell(tr,m.observation||"—");if(!m.observation)obsCell.classList.add("obs-empty");
   const actionCell=cell(tr,"");const undo=document.createElement("button");undo.type="button";undo.className="undo-btn";undo.textContent="Anular";
   let armed=false,armTimer;
@@ -579,7 +710,7 @@ function renderHistory(){
    clearTimeout(armTimer);undoMovement(m);
   });
   actionCell.appendChild(undo);
-  const labels=["Fecha","Movimiento","Establecimiento","Invitados","Staff","Quedan (Inv. · Staff)","Observación",""];
+  const labels=["Fecha","Movimiento","Establecimiento","Invitados","Staff","Quedan (Inv. · Staff)","Registró","Observación","Acciones"];
   [...tr.children].forEach((td,i)=>{td.dataset.label=labels[i]||"";});
   body.appendChild(tr);
  });
@@ -754,7 +885,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setDefault
 async function undoMovement(m){
  if(!m.id)return;
  try{
-  const res=await fetch("/api/movimientos/"+m.id,{method:"DELETE"});
+    const token=document.querySelector('meta[name="_csrf"]').content;
+  const header=document.querySelector('meta[name="_csrf_header"]').content;
+  const res=await fetch("/api/movimientos/"+m.id,{method:"DELETE",headers:{[header]:token}});
   if(!res.ok){const msg=await res.text();throw new Error(msg||("HTTP "+res.status));}
   const st=await res.json();
   aplicarEstadoBackend(st);
@@ -792,6 +925,336 @@ let lastWidth=window.innerWidth,resizeTimer;
 window.addEventListener("resize",()=>{if(window.innerWidth===lastWidth)return;lastWidth=window.innerWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{try{renderAdvancedStats();}catch(e){console.error(e);}},250);});
 updateAll();
 cargarEstadoBackend();
+// ADMINISTRACIÓN DE USUARIOS
+async function cargarAdministracionUsuarios() {
+    const menu = document.getElementById('menuUsuarios');
+    const seccion = document.getElementById('usuarios');
+
+    // Ocultar inicialmente para todos
+    menu.hidden = true;
+    seccion.hidden = true;
+
+    try {
+        const respuesta = await fetch('/api/usuario-actual');
+
+        if (!respuesta.ok) return;
+
+        const usuario = await respuesta.json();
+
+        // Solo ADMIN puede ver esta sección
+        if (usuario.rol === 'ADMIN') {
+            menu.hidden = false;
+            seccion.hidden = false;
+
+            await cargarListaUsuarios();
+        }
+
+    } catch (error) {
+        console.error('Error al verificar usuario:', error);
+    }
+}
+
+async function cargarListaUsuarios() {
+    const contenedor = document.getElementById('listaUsuarios');
+
+    try {
+        const respuesta = await fetch('/api/usuarios');
+
+        if (!respuesta.ok) {
+            contenedor.textContent = 'No se pudo cargar la lista de usuarios.';
+            return;
+        }
+
+        const usuarios = await respuesta.json();
+
+        if (usuarios.length === 0) {
+            contenedor.textContent = 'No hay usuarios registrados.';
+            return;
+        }
+
+        contenedor.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${usuarios.map(u => `
+                        <tr>
+                            <td>${u.nombre}</td>
+                            <td>${u.username}</td>
+                            <td>${u.rol}</td>
+                            <td>${u.activo ? 'Activo' : 'Inactivo'}</td>
+                            <td>
+                             <button onclick="editarUsuario(${u.id})">
+                                Editar
+                                     </button>
+
+                                  <button onclick="cambiarEstadoUsuario(${u.id}, ${u.activo})"
+                              style="margin-left:5px;background:${u.activo ? '#dc3545' : '#198754'};color:white;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;">
+                              ${u.activo ? 'Desactivar' : 'Activar'}
+                            </button>
+                            <button onclick="restablecerPasswordUsuario(${u.id})"
+    style="margin-left:5px;background:#f0ad4e;color:#222;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;">
+    Restablecer contraseña
+</button>
+                        </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } catch (error) {
+        contenedor.textContent = 'Error al conectar con el servidor.';
+        console.error(error);
+    }
+}
+// Abrir formulario y cargar datos del usuario
+async function editarUsuario(id) {
+    try {
+        const respuesta = await fetch('/api/usuarios');
+
+        if (!respuesta.ok) {
+            alert('No se pudieron cargar los usuarios.');
+            return;
+        }
+
+        const usuarios = await respuesta.json();
+        const usuario = usuarios.find(u => u.id === id);
+
+        if (!usuario) {
+            alert('No se encontró el usuario.');
+            return;
+        }
+
+        document.getElementById('editarId').value = usuario.id;
+        document.getElementById('editarNombre').value = usuario.nombre;
+        document.getElementById('editarUsername').value = usuario.username;
+        document.getElementById('editarRol').value = usuario.rol;
+
+        document.getElementById('mensajeEditarUsuario').textContent = '';
+        document.getElementById('formularioEditarUsuario').hidden = false;
+
+    } catch (error) {
+        console.error(error);
+        alert('Error al cargar los datos del usuario.');
+    }
+}
+// Activar o desactivar usuario
+async function cambiarEstadoUsuario(id, estadoActual) {
+
+    const nuevoEstado = !estadoActual;
+
+    const accion = nuevoEstado ? 'activar' : 'desactivar';
+
+    if (!confirm(`¿Estás seguro de que deseas ${accion} este usuario?`)) {
+        return;
+    }
+
+    try {
+        const csrfRespuesta = await fetch('/api/csrf');
+
+        if (!csrfRespuesta.ok) {
+            alert('No se pudo obtener el token de seguridad.');
+            return;
+        }
+
+        const csrf = await csrfRespuesta.json();
+
+        const respuesta = await fetch(`/api/usuarios/${id}/estado`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify({
+                activo: nuevoEstado
+            })
+        });
+
+        const resultado = await respuesta.text();
+
+        if (!respuesta.ok) {
+            alert(resultado || 'No se pudo cambiar el estado.');
+            return;
+        }
+
+        alert(resultado);
+        await cargarListaUsuarios();
+
+    } catch (error) {
+        console.error(error);
+        alert('Error al conectar con el servidor.');
+    }
+}
+// Restablecer contraseña de usuario
+async function restablecerPasswordUsuario(id) {
+    if (!confirm('¿Deseas restablecer la contraseña de este usuario? La contraseña actual dejará de funcionar.')) {
+        return;
+    }
+
+    try {
+        const csrfRespuesta = await fetch('/api/csrf');
+
+        if (!csrfRespuesta.ok) {
+            alert('No se pudo obtener el token de seguridad.');
+            return;
+        }
+
+        const csrf = await csrfRespuesta.json();
+
+        const respuesta = await fetch(`/api/usuarios/${id}/restablecer-password`, {
+            method: 'POST',
+            headers: {
+                [csrf.headerName]: csrf.token
+            }
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            alert(resultado.mensaje || 'No se pudo restablecer la contraseña.');
+            return;
+        }
+
+        alert(resultado.mensaje);
+
+prompt(
+    'Copia esta contraseña temporal y entrégala al usuario:',
+    resultado.passwordTemporal
+);
+
+    } catch (error) {
+        console.error(error);
+        alert('Error al conectar con el servidor.');
+    }
+}
+// Mostrar formulario para crear usuario
+function mostrarFormularioUsuario() {
+    document.getElementById('formularioUsuario').hidden = false;
+    document.getElementById('mensajeUsuario').textContent = '';
+}
+
+// Ocultar formulario
+function ocultarFormularioUsuario() {
+    document.getElementById('formularioUsuario').hidden = true;
+    document.getElementById('formNuevoUsuario').reset();
+    document.getElementById('mensajeUsuario').textContent = '';
+}
+
+// Enviar formulario para crear usuario
+document.getElementById('formNuevoUsuario').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const nombre = document.getElementById('nuevoNombre').value.trim();
+    const username = document.getElementById('nuevoUsername').value.trim();
+    const password = document.getElementById('nuevaPassword').value;
+    const rol = document.getElementById('nuevoRol').value;
+    const mensaje = document.getElementById('mensajeUsuario');
+
+    if (!nombre || !username || !password) {
+        mensaje.textContent = 'Completa todos los campos.';
+        return;
+    }
+
+    try {
+        const csrfRespuesta = await fetch('/api/csrf');
+
+        if (!csrfRespuesta.ok) {
+            mensaje.textContent = 'No se pudo obtener el token de seguridad.';
+            return;
+        }
+
+        const csrf = await csrfRespuesta.json();
+
+        const respuesta = await fetch('/api/usuarios', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify({
+                nombre: nombre,
+                username: username,
+                password: password,
+                rol: rol
+            })
+        });
+
+        const resultado = await respuesta.text();
+
+        if (!respuesta.ok) {
+            mensaje.textContent = resultado || 'No se pudo crear el usuario.';
+            return;
+        }
+
+        mensaje.textContent = resultado;
+        document.getElementById('formNuevoUsuario').reset();
+        document.getElementById('formularioUsuario').hidden = true;
+        await cargarListaUsuarios();
+
+    } catch (error) {
+        mensaje.textContent = 'Error al conectar con el servidor.';
+        console.error(error);
+    }
+});
+// Guardar cambios del usuario
+document.getElementById('formEditarUsuario').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById('editarId').value;
+    const mensaje = document.getElementById('mensajeEditarUsuario');
+
+    const datos = {
+        nombre: document.getElementById('editarNombre').value.trim(),
+        username: document.getElementById('editarUsername').value.trim(),
+        rol: document.getElementById('editarRol').value
+    };
+
+    try {
+        const csrfRespuesta = await fetch('/api/csrf');
+
+        if (!csrfRespuesta.ok) {
+            mensaje.textContent = 'No se pudo obtener el token de seguridad.';
+            return;
+        }
+
+        const csrf = await csrfRespuesta.json();
+
+        const respuesta = await fetch(`/api/usuarios/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.text();
+
+        if (!respuesta.ok) {
+            mensaje.textContent = resultado || 'No se pudieron guardar los cambios.';
+            return;
+        }
+
+        mensaje.textContent = resultado || 'Usuario actualizado correctamente.';
+
+        document.getElementById('formularioEditarUsuario').hidden = true;
+
+        await cargarListaUsuarios();
+
+    } catch (error) {
+        mensaje.textContent = 'Error al conectar con el servidor.';
+        console.error(error);
+    }
+});
+document.addEventListener('DOMContentLoaded', cargarAdministracionUsuarios);
+
 </script>
 </body>
 </html>

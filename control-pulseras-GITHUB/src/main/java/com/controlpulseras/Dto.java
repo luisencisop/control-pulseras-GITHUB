@@ -17,8 +17,8 @@ public final class Dto {
 
     // staff e invitados van en negativo para las entregas (así los lee la página)
     public record Mov(Long id, String date, String type, String establishment, String category,
-                      int staff, int invitados, String observation) {
-    }
+                  int staff, int invitados, String observation, String responsibleName) {
+}
 
     public record Estado(int staff, int invitados, List<Est> establishments, List<Mov> movements) {
     }
