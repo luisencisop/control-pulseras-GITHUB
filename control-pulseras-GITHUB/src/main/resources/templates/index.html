@@ -600,7 +600,8 @@ function aplicarEstadoBackend(st){
    category:m.category||"",
    staff:isRec?Math.abs(s):-Math.abs(s),
    invitados:isRec?Math.abs(g):-Math.abs(g),
-   observation:m.observation||m.observacion||""
+   observation:m.observation||m.observacion||"",
+   responsibleName:m.responsibleName||""
   };
  }):[];
  save();
