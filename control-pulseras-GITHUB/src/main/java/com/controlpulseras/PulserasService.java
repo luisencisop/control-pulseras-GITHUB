@@ -94,7 +94,7 @@ public class PulserasService {
         m.setInvitados(invitados);
         m.setObservacion(limpiar(req.observation()));
         m.setUsuario(usuario);
-        m.setResponsableNombre(usuario.getNombre());
+        m.setResponsableNombre(usuario.getUsername());
         movimientos.save(m);
         return estado();
     }
@@ -119,7 +119,7 @@ public class PulserasService {
         m.setInvitados(invitados);
         m.setObservacion(limpiar(req.observation()));
         m.setUsuario(usuario);
-        m.setResponsableNombre(usuario.getNombre());
+        m.setResponsableNombre(usuario.getUsername());
         movimientos.save(m);
         return estado();
     }
