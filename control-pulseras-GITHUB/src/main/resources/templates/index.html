@@ -796,6 +796,7 @@ function showEstablishmentToast(message,isError){const toast=$("establishmentToa
 $("addEstablishment").addEventListener("click",async()=>{
  const v=$("newEstablishment").value.trim(),category=$("newEstablishmentCategory").value;
  if(!v){showEstablishmentToast("Escribe el nombre del establecimiento",true);$("newEstablishment").focus();return;}
+   if(!category){showEstablishmentToast("Elige una categoría para el establecimiento",true);return;}
  if(data.establishments.some(x=>normName(x.name)===normName(v))){showEstablishmentToast("Ese establecimiento ya está en el directorio",true);return;}
  try{
   const st=await apiPost("/api/establecimientos",{name:v,category});
