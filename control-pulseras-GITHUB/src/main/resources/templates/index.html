@@ -643,7 +643,7 @@ async function handleDelivery(e){
   aplicarEstadoBackend(st);
   $("deliveryForm").reset();$("deliveryDate").value=today();$("deliveryStaff").value=0;$("deliveryGuests").value=0;
   flashRegistered("registerDeliveryButton");
-  showActionToast("Registrado en SQL Server · Invitados "+guests+" · Staff "+staff);
+  showActionToast("Registrado · Invitados "+guests+" · Staff "+staff);
  }catch(error){
   console.error("Error al registrar entrega:",error);
   showErrorToast(error.message||"No se pudo guardar la entrega.");
@@ -670,7 +670,7 @@ async function handleReceipt(e){
   aplicarEstadoBackend(st);
   $("receiptForm").reset();$("receiptDate").value=today();$("receiptStaff").value="0";$("receiptGuests").value="0";
   flashRegistered("registerReceiptButton");
-  showActionToast("Registrado en SQL Server · Invitados "+guests+" · Staff "+staff);
+  showActionToast("Registrado · Invitados "+guests+" · Staff "+staff);
  }catch(error){
   console.error("Error al registrar recepción:",error);
   showErrorToast(error.message||"No se pudo guardar la recepción.");
