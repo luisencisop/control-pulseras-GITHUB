@@ -58,6 +58,9 @@ h1{font-size:clamp(25px,3vw,39px);line-height:1.05;margin:0;color:#1e2857;font-w
 .stock-caption{font-size:17px;color:#66718a;margin-top:1px}
 .panel{background:#fff;border:1px solid #dfe5ef;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
 .panel-head{background:linear-gradient(100deg,#2168d4,#174da9);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:800}
+.panel-head-green{
+    background:linear-gradient(110deg,#25a765,#16864c);
+}
 .panel-head .ico{font-size:23px}
 .panel-body{padding:20px}
 .forms-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
@@ -302,7 +305,7 @@ tr:hover td{background:#fafbfe}
     </section>
 
     <section class="panel" id="recepciones">
-      <div class="panel-head"><span class="ico">⊕</span>Registrar recepción</div>
+      <div class="panel-head panel-head-green"><span class="ico">⊕</span>Registrar recepción</div>
       <div class="panel-body">
         <form id="receiptForm" novalidate>
           <div class="field-grid">
